@@ -1,20 +1,12 @@
 # Code4hep: Collider Optimization Development Environment for High Energy Physics
 
-## Testing
-
-To run unit tests from this directory, after compiling with CMake:
-```
-ctest --test-dir build_Code4hep
-```
-
-
 ## Development with Spack
 
 The `c4h-full` container image (`ghcr.io/code4hep/c4h-full`) contains Code4hep
 and all its dependencies installed with Spack, plus two helper commands from
 [c4h-dist](https://github.com/code4hep/c4h-dist):
 
-```
+```bash
 c4hinit <area> [--source <path> | [--ref <git-ref>] [--repo <url>]] [-j N]
 cd <area>
 c4henv
@@ -34,5 +26,4 @@ up the run-time environment for it. After editing the sources, rebuild with
 - `build-test` builds Code4hep from the checked-out sources with `c4hinit` and
   runs `ctest`.
 - `static-analysis` runs `clang-tidy` (using the exported
-  `compile_commands.json`) and `clang-format --dry-run`. Both are report-only
-  until the project adds `.clang-tidy` and `.clang-format` files.
+  `compile_commands.json`) and `clang-format --dry-run` (both currently report-only).

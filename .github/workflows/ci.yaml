@@ -13,10 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     container: &container
       image: ghcr.io/code4hep/c4h-full:latest
-      # needed while the package is private
-      # credentials:
-      #   username: ${{ github.actor }}
-      #   password: ${{ secrets.GITHUB_TOKEN }}
       # preinstalled host toolchains, removed to free disk space for the build
       volumes:
         - /usr/share/dotnet:/host/dotnet
