@@ -8,8 +8,15 @@ TEST_CASE("Standard checks of G4SimProducer", s_tag) {
   const std::string baseConfig{
       R"_(from FWCore.TestProcessor.TestProcess import *
 process = TestProcess()
-process.toTest = cms.EDProducer("G4SimProducer"
-#necessary configuration parameters
+process.toTest = cms.EDProducer("G4SimProducer",
+    maxEvents = cms.int32(1),
+    generator = cms.InputTag("gen", "MCParticles"),
+    Physics = cms.PSet(
+        type = cms.string('FTFP_BERT')
+    ),
+    Detector = cms.PSet(
+        gdml = cms.string('Code4hep/G4Application/test/simple-cms.gdml')
+    )
  )
 process.moduleToTest(process.toTest)
 )_"};
