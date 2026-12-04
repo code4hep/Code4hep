@@ -413,6 +413,19 @@ endfunction()
 #   TEST      Register the executable as a CTest test named <name>, with the
 #             same environment and working directory as c4h_add_test, instead
 #             of installing it.
+#   TEST_CASES  (requires TEST) Names of test cases to run one per process,
+#             for a test executable (e.g. Catch2) that selects test cases from
+#             its command-line arguments. Instead of the single test <name>,
+#             registers one CTest test per entry, named
+#             <name>_<entry as a C identifier>, that runs the executable with
+#             the entry as its only argument. Use this when test cases cannot
+#             share a process (e.g. each creates a Geant4 run manager).
+#
+# ≡ PLAIN CMAKE. ... TEST TEST_CASES "case one" "case two" registers, in place
+# of the single test, the equivalent of:
+#
+#   c4h_add_test(NAME foo_case_one COMMAND bin_foo "case one")
+#   c4h_add_test(NAME foo_case_two COMMAND bin_foo "case two")
 #
 # ≡ PLAIN CMAKE. c4h_add_executable(NAME foo DEPS Code4hep/PodioUtilities)
 # expands to:
@@ -427,10 +440,13 @@ endfunction()
 # [*] = the DEPS shorthand / EXT_DEPS find_package() conventions; see the guide.
 # ---------------------------------------------------------------------------
 function(c4h_add_executable)
-    cmake_parse_arguments(C4H_EXE "TEST" "NAME" "SOURCES;DEPS;EXT_DEPS" ${ARGN})
+    cmake_parse_arguments(C4H_EXE "TEST" "NAME" "SOURCES;DEPS;EXT_DEPS;TEST_CASES" ${ARGN})
 
     if(NOT C4H_EXE_NAME)
         message(FATAL_ERROR "c4h_add_executable: NAME is required.")
+    endif()
+    if(C4H_EXE_TEST_CASES AND NOT C4H_EXE_TEST)
+        message(FATAL_ERROR "c4h_add_executable(${C4H_EXE_NAME}): TEST_CASES requires TEST.")
     endif()
 
     set(_target "bin_${C4H_EXE_NAME}")
@@ -457,7 +473,20 @@ function(c4h_add_executable)
 
     set_property(GLOBAL APPEND PROPERTY C4H_ALL_SOURCES ${_sources})
 
-    if(C4H_EXE_TEST)
+    if(C4H_EXE_TEST AND C4H_EXE_TEST_CASES)
+        # One test (and one process) per test case.
+        set(_case_ids "")
+        foreach(_case IN LISTS C4H_EXE_TEST_CASES)
+            string(MAKE_C_IDENTIFIER "${_case}" _case_id)
+            if(_case_id IN_LIST _case_ids)
+                message(FATAL_ERROR "c4h_add_executable(${C4H_EXE_NAME}): TEST_CASES entry "
+                    "\"${_case}\" gives the same test name as an earlier entry "
+                    "(${C4H_EXE_NAME}_${_case_id}).")
+            endif()
+            list(APPEND _case_ids "${_case_id}")
+            c4h_add_test(NAME "${C4H_EXE_NAME}_${_case_id}" COMMAND "${_target}" "${_case}")
+        endforeach()
+    elseif(C4H_EXE_TEST)
         c4h_add_test(NAME "${C4H_EXE_NAME}" COMMAND "${_target}")
     else()
         install(TARGETS ${_target}
