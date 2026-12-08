@@ -517,6 +517,12 @@ endfunction()
 # cache on LD_LIBRARY_PATH that provides a plugin, so the test runs the freshly
 # built plugins even when an installed copy of the project is also on the path.
 #
+# CMSSW_SEARCH_PATH is set to the project's source directory, so that
+# edm::FileInPath parameters such as 'Code4hep/Pkg/test/file.xml' find the
+# files in the source tree, and CMSSW_BASE to its parent directory, because
+# edm::FileInPath only accepts files whose search path entry lies below
+# CMSSW_BASE (or the release or data base). ENVIRONMENT may override both.
+#
 # ≡ PLAIN CMAKE. c4h_add_test(NAME t COMMAND run.sh DEPS Code4hep/PodioUtilities)
 # expands to:
 #
@@ -527,6 +533,8 @@ endfunction()
 #           "LD_LIBRARY_PATH=path_list_prepend:${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
 #           "PYTHONPATH=path_list_prepend:${STITCHED_PYTHON_BUILD_DIR}"
 #           "LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:Code4hep::PodioUtilities>"
+#           "CMSSW_SEARCH_PATH=set:<real path of PROJECT_SOURCE_DIR>"
+#           "CMSSW_BASE=set:<its parent directory>"
 #       LABELS "<package-path>")
 #
 # The wrapper only resolves the DEPS shorthand and assembles the environment
@@ -562,6 +570,10 @@ function(c4h_add_test)
             list(APPEND _env "LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:${_dep}>")
         endif()
     endforeach()
+    # Before ENVIRONMENT, so that its settings take precedence.
+    file(REAL_PATH "${PROJECT_SOURCE_DIR}" _search_path)
+    cmake_path(GET _search_path PARENT_PATH _search_base)
+    list(APPEND _env "CMSSW_SEARCH_PATH=set:${_search_path}" "CMSSW_BASE=set:${_search_base}")
     foreach(_setting IN LISTS C4H_TST_ENVIRONMENT)
         string(REGEX REPLACE "^([^=]+)=(.*)$" "\\1=set:\\2" _setting "${_setting}")
         list(APPEND _env "${_setting}")
