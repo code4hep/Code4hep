@@ -312,7 +312,7 @@ function(c4h_add_library)
         SOVERSION "${_C4H_MAJOR}"
     )
 
-    set_property(GLOBAL APPEND PROPERTY C4H_ALL_SOURCES ${_sources})
+    set_property(GLOBAL APPEND PROPERTY C4H_ALL_SOURCES ${_sources} ${_headers})
 
     # --- Auto-detect ROOT dictionary (src/classes.h + src/classes_def.xml) ---
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/classes.h" AND
@@ -410,6 +410,22 @@ endfunction()
 #   SOURCES   Source glob patterns. Defaults to bin/<name>.cc, else bin/*.cc.
 #   DEPS      Internal dependencies (shorthand).
 #   EXT_DEPS  External dependencies (fully-qualified imported targets).
+#   TEST      Register the executable as a CTest test named <name>, with the
+#             same environment and working directory as c4h_add_test, instead
+#             of installing it.
+#   TEST_CASES  (requires TEST) Names of test cases to run one per process,
+#             for a test executable (e.g. Catch2) that selects test cases from
+#             its command-line arguments. Instead of the single test <name>,
+#             registers one CTest test per entry, named
+#             <name>_<entry as a C identifier>, that runs the executable with
+#             the entry as its only argument. Use this when test cases cannot
+#             share a process (e.g. each creates a Geant4 run manager).
+#
+# ≡ PLAIN CMAKE. ... TEST TEST_CASES "case one" "case two" registers, in place
+# of the single test, the equivalent of:
+#
+#   c4h_add_test(NAME foo_case_one COMMAND bin_foo "case one")
+#   c4h_add_test(NAME foo_case_two COMMAND bin_foo "case two")
 #
 # ≡ PLAIN CMAKE. c4h_add_executable(NAME foo DEPS Code4hep/PodioUtilities)
 # expands to:
@@ -424,10 +440,13 @@ endfunction()
 # [*] = the DEPS shorthand / EXT_DEPS find_package() conventions; see the guide.
 # ---------------------------------------------------------------------------
 function(c4h_add_executable)
-    cmake_parse_arguments(C4H_EXE "" "NAME" "SOURCES;DEPS;EXT_DEPS" ${ARGN})
+    cmake_parse_arguments(C4H_EXE "TEST" "NAME" "SOURCES;DEPS;EXT_DEPS;TEST_CASES" ${ARGN})
 
     if(NOT C4H_EXE_NAME)
         message(FATAL_ERROR "c4h_add_executable: NAME is required.")
+    endif()
+    if(C4H_EXE_TEST_CASES AND NOT C4H_EXE_TEST)
+        message(FATAL_ERROR "c4h_add_executable(${C4H_EXE_NAME}): TEST_CASES requires TEST.")
     endif()
 
     set(_target "bin_${C4H_EXE_NAME}")
@@ -452,37 +471,77 @@ function(c4h_add_executable)
         target_link_libraries(${_target} PRIVATE ${_resolved_deps} ${_resolved_ext_deps})
     endif()
 
-    install(TARGETS ${_target}
-        EXPORT  "${PROJECT_NAME}Targets"
-        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-    )
+    set_property(GLOBAL APPEND PROPERTY C4H_ALL_SOURCES ${_sources})
+
+    if(C4H_EXE_TEST AND C4H_EXE_TEST_CASES)
+        # One test (and one process) per test case.
+        set(_case_ids "")
+        foreach(_case IN LISTS C4H_EXE_TEST_CASES)
+            string(MAKE_C_IDENTIFIER "${_case}" _case_id)
+            if(_case_id IN_LIST _case_ids)
+                message(FATAL_ERROR "c4h_add_executable(${C4H_EXE_NAME}): TEST_CASES entry "
+                    "\"${_case}\" gives the same test name as an earlier entry "
+                    "(${C4H_EXE_NAME}_${_case_id}).")
+            endif()
+            list(APPEND _case_ids "${_case_id}")
+            c4h_add_test(NAME "${C4H_EXE_NAME}_${_case_id}" COMMAND "${_target}" "${_case}")
+        endforeach()
+    elseif(C4H_EXE_TEST)
+        c4h_add_test(NAME "${C4H_EXE_NAME}" COMMAND "${_target}")
+    else()
+        install(TARGETS ${_target}
+            EXPORT  "${PROJECT_NAME}Targets"
+            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+        )
+    endif()
 endfunction()
 
 # ---------------------------------------------------------------------------
 # 5. c4h_add_test  (OPTIONAL convenience)
 #
 # SCRAM equivalent: <test name="..." command="...">
-# Registers a script-based test with CTest, run from the current source
-# directory.
+# Registers a test with CTest. It runs in the current binary directory, so that
+# its outputs stay out of the source tree; scripts should find their inputs
+# relative to their own location ($(dirname "$0")).
 #
-#   NAME     Test name (required).
-#   COMMAND  Command to run (required).
-#   DEPS     Internal dependencies whose build directories are prepended to
-#            LD_LIBRARY_PATH so the test finds in-tree libraries at runtime.
+#   NAME         Test name (required).
+#   COMMAND      Command to run (required). A first word naming a file in the
+#                current source directory (e.g. a script) is run from there.
+#   DEPS         Internal dependencies whose build directories are prepended to
+#                LD_LIBRARY_PATH so the test finds in-tree libraries at runtime.
+#   ENVIRONMENT  Additional VAR=value settings for the test.
+#
+# The build tree's library directory (CMAKE_LIBRARY_OUTPUT_DIRECTORY, if set) and
+# Python directory (STITCHED_PYTHON_BUILD_DIR) are always prepended to
+# LD_LIBRARY_PATH and PYTHONPATH. Stitched's PluginManager uses the first plugin
+# cache on LD_LIBRARY_PATH that provides a plugin, so the test runs the freshly
+# built plugins even when an installed copy of the project is also on the path.
+#
+# CMSSW_SEARCH_PATH is set to the project's source directory, so that
+# edm::FileInPath parameters such as 'Code4hep/Pkg/test/file.xml' find the
+# files in the source tree, and CMSSW_BASE to its parent directory, because
+# edm::FileInPath only accepts files whose search path entry lies below
+# CMSSW_BASE (or the release or data base). ENVIRONMENT may override both.
 #
 # ≡ PLAIN CMAKE. c4h_add_test(NAME t COMMAND run.sh DEPS Code4hep/PodioUtilities)
 # expands to:
 #
-#   add_test(NAME t COMMAND run.sh WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+#   add_test(NAME t COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/run.sh
+#       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 #   set_tests_properties(t PROPERTIES
-#       ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:Code4hep::PodioUtilities>:$ENV{LD_LIBRARY_PATH}"
+#       ENVIRONMENT_MODIFICATION
+#           "LD_LIBRARY_PATH=path_list_prepend:${CMAKE_LIBRARY_OUTPUT_DIRECTORY}"
+#           "PYTHONPATH=path_list_prepend:${STITCHED_PYTHON_BUILD_DIR}"
+#           "LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:Code4hep::PodioUtilities>"
+#           "CMSSW_SEARCH_PATH=set:<real path of PROJECT_SOURCE_DIR>"
+#           "CMSSW_BASE=set:<its parent directory>"
 #       LABELS "<package-path>")
 #
-# The wrapper only resolves the DEPS shorthand and assembles the LD_LIBRARY_PATH
-# and LABELS strings for you.
+# The wrapper only resolves the DEPS shorthand and assembles the environment
+# and LABELS for you.
 # ---------------------------------------------------------------------------
 function(c4h_add_test)
-    cmake_parse_arguments(C4H_TST "" "NAME" "COMMAND;DEPS" ${ARGN})
+    cmake_parse_arguments(C4H_TST "" "NAME" "COMMAND;DEPS;ENVIRONMENT" ${ARGN})
 
     if(NOT C4H_TST_NAME)
         message(FATAL_ERROR "c4h_add_test: NAME is required.")
@@ -491,24 +550,35 @@ function(c4h_add_test)
         message(FATAL_ERROR "c4h_add_test: COMMAND is required.")
     endif()
 
+    list(POP_FRONT C4H_TST_COMMAND _cmd)
+    if(NOT TARGET "${_cmd}" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_cmd}")
+        set(_cmd "${CMAKE_CURRENT_SOURCE_DIR}/${_cmd}")
+    endif()
     add_test(NAME "${C4H_TST_NAME}"
-        COMMAND ${C4H_TST_COMMAND}
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMAND "${_cmd}" ${C4H_TST_COMMAND}
+        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
     )
 
-    # Prepend dependency build directories to LD_LIBRARY_PATH.
+    # Prepend the build tree and the dependency build directories to the paths.
+    set(_env "PYTHONPATH=path_list_prepend:${STITCHED_PYTHON_BUILD_DIR}")
+    if(CMAKE_LIBRARY_OUTPUT_DIRECTORY)
+        list(APPEND _env "LD_LIBRARY_PATH=path_list_prepend:${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+    endif()
     _c4h_resolve_deps("${C4H_TST_DEPS}" _resolved_deps)
-    set(_lib_dirs)
     foreach(_dep IN LISTS _resolved_deps)
         if(TARGET "${_dep}")
-            list(APPEND _lib_dirs "$<TARGET_FILE_DIR:${_dep}>")
+            list(APPEND _env "LD_LIBRARY_PATH=path_list_prepend:$<TARGET_FILE_DIR:${_dep}>")
         endif()
     endforeach()
-    if(_lib_dirs)
-        string(JOIN ":" _lib_path_str ${_lib_dirs})
-        set_tests_properties("${C4H_TST_NAME}" PROPERTIES
-            ENVIRONMENT "LD_LIBRARY_PATH=${_lib_path_str}:\$ENV{LD_LIBRARY_PATH}")
-    endif()
+    # Before ENVIRONMENT, so that its settings take precedence.
+    file(REAL_PATH "${PROJECT_SOURCE_DIR}" _search_path)
+    cmake_path(GET _search_path PARENT_PATH _search_base)
+    list(APPEND _env "CMSSW_SEARCH_PATH=set:${_search_path}" "CMSSW_BASE=set:${_search_base}")
+    foreach(_setting IN LISTS C4H_TST_ENVIRONMENT)
+        string(REGEX REPLACE "^([^=]+)=(.*)$" "\\1=set:\\2" _setting "${_setting}")
+        list(APPEND _env "${_setting}")
+    endforeach()
+    set_tests_properties("${C4H_TST_NAME}" PROPERTIES ENVIRONMENT_MODIFICATION "${_env}")
 
     # Package label for `ctest -L`.
     _c4h_derive_target_name(_auto _pkg_path)
@@ -600,14 +670,15 @@ function(c4h_auto_subdirectories)
 endfunction()
 
 # ---------------------------------------------------------------------------
-# Top-level utility: format target  (OPTIONAL convenience)
+# Top-level utility: format targets  (OPTIONAL convenience)
 #
-# Runs clang-format -i over all sources accumulated in C4H_ALL_SOURCES (the
-# list every c4h_add_* call appends to). Define this target once in the
-# top-level CMakeLists.txt after all add_subdirectory() calls (so
+# `format` runs clang-format -i over all sources and library headers accumulated
+# in C4H_ALL_SOURCES (the list every c4h_add_* call appends to); `format-check`
+# only reports differences and fails if there are any. Define these targets once
+# in the top-level CMakeLists.txt after all add_subdirectory() calls (so
 # C4H_ALL_SOURCES is fully populated). Skipped quietly if clang-format is
 # absent. To format a hand-maintained source list instead, define your own
-# `format` custom target in plain CMake.
+# custom targets in plain CMake.
 # ---------------------------------------------------------------------------
 function(c4h_add_format_target)
     get_property(_all_sources GLOBAL PROPERTY C4H_ALL_SOURCES)
@@ -617,7 +688,11 @@ function(c4h_add_format_target)
             COMMAND "${CLANG_FORMAT_EXECUTABLE}" -i ${_all_sources}
             COMMENT "Running clang-format over all Code4hep sources"
         )
+        add_custom_target(format-check
+            COMMAND "${CLANG_FORMAT_EXECUTABLE}" --dry-run --Werror ${_all_sources}
+            COMMENT "Checking the formatting of all Code4hep sources"
+        )
     else()
-        message(STATUS "c4h: clang-format not found; 'format' target disabled.")
+        message(STATUS "c4h: clang-format not found; 'format' and 'format-check' targets disabled.")
     endif()
 endfunction()

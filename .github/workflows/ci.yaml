@@ -52,4 +52,6 @@ jobs:
         run: run-clang-tidy -quiet -p "$(readlink -f "$RUNNER_TEMP/area/build")" "^$GITHUB_WORKSPACE/"
       - name: clang-format
         continue-on-error: true
-        run: git ls-files '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' | xargs -r clang-format --dry-run --Werror
+        run: |
+          git config --global --add safe.directory '*'
+          git ls-files '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' | xargs -r clang-format --dry-run --Werror

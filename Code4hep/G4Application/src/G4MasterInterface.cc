@@ -6,6 +6,7 @@
 #include "Code4hep/G4Application/DetectorConstruction.h"
 
 #include "FWCore/Utilities/interface/Exception.h"
+#include "FWCore/Utilities/interface/FileInPath.h"
 
 #include "G4MTRunManager.hh"
 #include "G4MTRunManagerKernel.hh"
@@ -23,7 +24,7 @@
 namespace c4h
 {
 G4MasterInterface::G4MasterInterface(edm::ParameterSet const& p)
-  : gdmlFile_(p.getParameter<edm::ParameterSet>("Detector").getParameter<std::string>("gdml"))
+  : gdmlFile_(p.getParameter<edm::ParameterSet>("Detector").getParameter<edm::FileInPath>("gdml").fullPath())
   , physName_(p.getParameter<edm::ParameterSet>("Physics").getParameter<std::string>("type"))
 {
   // Lock the mutex

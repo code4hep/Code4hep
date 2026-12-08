@@ -3,11 +3,19 @@
 # Pass in name and status
 function die { echo $1: status $2 ;  exit $2; }
 
-F1=testPodioSource_cfg.py
-F2=testPodioSource2_cfg.py
+# Runs in the build tree: the configurations are read from this script's
+# directory, and all files are written to the current directory.
+test_dir=$(dirname "$(readlink -f "$0")")
+F1=$test_dir/testPodioSource_cfg.py
+F2=$test_dir/testPodioSource2_cfg.py
 
 # create an input file to use as input for the test
-createEDM4hepFile.py
+# this script is not distributed with edm4hep, so fetch from git
+EDM4HEP_VERSION=$(spack find --format "{version}" edm4hep)
+EDM4HEP_TAG=$(echo "$EDM4HEP_VERSION" | awk -F. '{printf "v%02d", $1; for(i=2; i<=NF; i++) printf "-%02d", $i}')
+curl -LOsS https://github.com/key4hep/EDM4hep/raw/refs/tags/${EDM4HEP_TAG}/scripts/createEDM4hepFile.py
+chmod +x createEDM4hepFile.py
+./createEDM4hepFile.py
 
 # We need a second file to test that multiple files can be read.
 # The easiest way to create a second file is to copy the first one.

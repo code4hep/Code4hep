@@ -5,6 +5,16 @@
 c4h_add_executable(
     NAME testCode4hepG4SimProducerTP
     SOURCES test_catch2_*.cc
+    TEST
+    # Each test case creates a G4MTRunManager, and Geant4 allows only one per
+    # process, so run each in its own process. Keep in sync with the TEST_CASE
+    # names in test_catch2_G4SimProducer.cc.
+    TEST_CASES
+        "base configuration is OK"
+        "No event data"
+        "beginJob and endJob only"
+        "Run with no LuminosityBlocks"
+        "LuminosityBlock with no Events"
     DEPS FWCore/TestProcessor
     EXT_DEPS Catch2::Catch2
 )
