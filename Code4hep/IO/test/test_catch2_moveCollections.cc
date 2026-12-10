@@ -14,7 +14,7 @@ TEST_CASE("Move Collections", "[Move Collections]") {
 
     edm4hep::VertexCollection col2 = std::move(col);
     REQUIRE(col2.size() == 1);
-    REQUIRE(col.size() == 0);
+    REQUIRE(col.empty());
   }
   SECTION("ReconstructedParticle move") {
     edm4hep::ReconstructedParticleCollection col;
@@ -23,7 +23,7 @@ TEST_CASE("Move Collections", "[Move Collections]") {
 
     edm4hep::ReconstructedParticleCollection col2 = std::move(col);
     REQUIRE(col2.size() == 1);
-    REQUIRE(col.size() == 0);
+    REQUIRE(col.empty());
   }
   SECTION("Link move") {
     edm4hep::VertexCollection vertices;
