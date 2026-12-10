@@ -3,20 +3,22 @@
 ## Development with Spack
 
 The `c4h-full` container image (`ghcr.io/code4hep/c4h-full`) contains Code4hep
-and all its dependencies installed with Spack, plus two helper commands from
-[c4h-dist](https://github.com/code4hep/c4h-dist):
+and all its dependencies installed with Spack, plus the commands from
+[c4h-common](https://github.com/code4hep/c4h-common):
 
 ```bash
-c4hinit <area> [--source <path> | [--ref <git-ref>] [--repo <url>]] [-j N]
+c4hinit <area> [--fork <user>] [--branch <ref>]
 cd <area>
 c4henv
-ctest --test-dir build
+c4hbuild
+c4htest
 ```
 
-`c4hinit` creates a development area in which only Code4hep is rebuilt (with
-`spack develop`) on top of the installed release; `c4henv` (bash or tcsh) sets
-up the run-time environment for it. After editing the sources, rebuild with
-`spack -e <area> install`. See the c4h-dist README for details.
+`c4hinit` creates a development area in which Code4hep is built from local
+sources (with `spack develop`) on top of the installed release; `c4henv` (bash or
+tcsh) sets up the run-time environment, `c4hbuild` builds the area, and `c4htest`
+runs the tests. After editing the sources, run `c4hbuild` and `c4htest` again.
+See the c4h-common README for details, e.g. for developing Stitched as well.
 
 ## Continuous integration
 

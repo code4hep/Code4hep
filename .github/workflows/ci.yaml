@@ -21,7 +21,7 @@ jobs:
         - /opt/hostedtoolcache:/host/toolcache
     defaults: &defaults
       run:
-        # login shell, so that /etc/profile.d/c4henv.sh defines c4henv
+        # login shell, so that /etc/profile.d/c4h.sh sets up the c4h commands
         shell: bash -leo pipefail {0}
     steps:
       - &free-disk
@@ -30,12 +30,14 @@ jobs:
       - uses: actions/checkout@v7
       - &build
         name: Build in a development area
-        run: c4hinit "$RUNNER_TEMP/area" --source "$GITHUB_WORKSPACE"
+        run: |
+          c4hinit "$RUNNER_TEMP/area" --pkg code4hep --source "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/area"
+          c4hbuild -j4
       - name: Tests
         run: |
           cd "$RUNNER_TEMP/area"
-          c4henv
-          ctest --test-dir "$(readlink -f build)" --output-on-failure
+          c4htest
 
   static-analysis:
     runs-on: ubuntu-latest
@@ -49,7 +51,7 @@ jobs:
       # .clang-format files; the default styles would flag nearly everything.
       - name: clang-tidy
         continue-on-error: true
-        run: run-clang-tidy -quiet -p "$(readlink -f "$RUNNER_TEMP/area/build")" "^$GITHUB_WORKSPACE/"
+        run: run-clang-tidy -quiet -p "$(readlink -f "$RUNNER_TEMP/area/build/code4hep")" "^$GITHUB_WORKSPACE/"
       - name: clang-format
         continue-on-error: true
         run: |
