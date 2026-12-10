@@ -67,10 +67,8 @@ jobs:
       # Both checks only report until the project has .clang-tidy and
       # .clang-format files; the default styles would flag nearly everything.
       - name: clang-tidy
-        continue-on-error: true
         run: run-clang-tidy -quiet -p "$(readlink -f "$RUNNER_TEMP/area/build/code4hep")" "^$GITHUB_WORKSPACE/"
       - name: clang-format
-        continue-on-error: true
         run: |
           git config --global --add safe.directory '*'
           git ls-files '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' | xargs -r clang-format --dry-run --Werror
