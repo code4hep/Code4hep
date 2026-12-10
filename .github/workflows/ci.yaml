@@ -27,7 +27,23 @@ jobs:
       - &free-disk
         name: Free host disk space
         run: rm -rf /host/dotnet/* /host/android/* /host/ghc/* /host/toolcache/*
-      - uses: actions/checkout@v7
+      # For a pull request, the latest commit of the pull request branch is merged
+      # into the latest commit of the branch the pull request targets (normally
+      # main) in this repository, both fetched when the run starts. GitHub's
+      # prepared merge commit (refs/pull/N/merge) is only updated when the pull
+      # request is, so it can miss newer commits of the target branch.
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}
+          fetch-depth: 0
+      - &merge
+        name: Merge the pull request into the latest target branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch -q origin "pull/${{ github.event.pull_request.number }}/head"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-edit FETCH_HEAD
       - &build
         name: Build in a development area
         run: |
@@ -45,7 +61,8 @@ jobs:
     defaults: *defaults
     steps:
       - *free-disk
-      - uses: actions/checkout@v7
+      - *checkout
+      - *merge
       - *build
       # Both checks only report until the project has .clang-tidy and
       # .clang-format files; the default styles would flag nearly everything.
