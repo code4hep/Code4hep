@@ -37,11 +37,14 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}
           fetch-depth: 0
+      - &trust
+        name: Trust the checkout
+        # it belongs to the runner's user, not to the container's root
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - &merge
         name: Merge the pull request into the latest target branch
         if: github.event_name == 'pull_request'
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git fetch -q origin "pull/${{ github.event.pull_request.number }}/head"
           git -c user.name=CI -c user.email=ci@localhost merge --no-edit FETCH_HEAD
       - &build
@@ -59,16 +62,20 @@ jobs:
     runs-on: ubuntu-latest
     container: *container
     defaults: *defaults
+    env:
+      # a pull request: the files it changes; otherwise all files
+      LINT_FILES: ${{ github.event_name == 'pull_request' && format('--base origin/{0}', github.base_ref) || '--all' }}
     steps:
       - *free-disk
       - *checkout
+      - *trust
       - *merge
       - *build
-      # Both checks only report until the project has .clang-tidy and
-      # .clang-format files; the default styles would flag nearly everything.
       - name: clang-tidy
-        run: run-clang-tidy -quiet -p "$(readlink -f "$RUNNER_TEMP/area/build/code4hep")" "^$GITHUB_WORKSPACE/"
+        run: |
+          cd "$RUNNER_TEMP/area"
+          c4htidy --check $LINT_FILES
       - name: clang-format
         run: |
-          git config --global --add safe.directory '*'
-          git ls-files '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' | xargs -r clang-format --dry-run --Werror
+          cd "$RUNNER_TEMP/area"
+          c4hformat --check $LINT_FILES

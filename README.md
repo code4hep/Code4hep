@@ -31,5 +31,8 @@ the run.
 
 - `build-test` builds Code4hep from the checked-out sources with `c4hinit` and
   runs `ctest`.
-- `static-analysis` runs `clang-tidy` (using the exported
-  `compile_commands.json`) and `clang-format --dry-run` (both currently report-only).
+- `static-analysis` builds the same way and runs `c4htidy --check` and
+  `c4hformat --check` with the project's `.clang-tidy` and `.clang-format`: for a
+  pull request on the files it changes, otherwise on all files. Locally, run
+  `c4htidy` and `c4hformat` in a development area to apply the fixes before
+  committing.
