@@ -10,37 +10,29 @@
 
 #include <iostream>
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Construct with thread-local run action.
  */
-EventAction::EventAction(RunAction* runAction)
-  : runAction_(runAction) {}
+  EventAction::EventAction(RunAction* runAction) : runAction_(runAction) {}
 
-void EventAction::BeginOfEventAction(const G4Event*)
-{
-  edep_ = 0.;
-}
+  void EventAction::BeginOfEventAction(const G4Event*) { edep_ = 0.; }
 
-void EventAction::EndOfEventAction(const G4Event* event)
-{
-  runAction_->AddEdep(edep_);
+  void EventAction::EndOfEventAction(const G4Event* event) {
+    runAction_->AddEdep(edep_);
 
-  edm::LogVerbatim("Code4hepG4Application")
-    << "EventAction::EndOfEventAction Event " << event->GetEventID()
-    << ", Total E_dep = " << edep_ << " MeV";
-  
-  // Check collection
-  auto* hit_cols = event->GetHCofThisEvent();
-  if (!hit_cols)
-  {
-    return;
+    edm::LogVerbatim("Code4hepG4Application")
+        << "EventAction::EndOfEventAction Event " << event->GetEventID() << ", Total E_dep = " << edep_ << " MeV";
+
+    // Check collection
+    auto* hit_cols = event->GetHCofThisEvent();
+    if (!hit_cols) {
+      return;
+    }
+
+    // Note: Write sensitive hits
   }
 
-  // Note: Write sensitive hits
-}
-
-//---------------------------------------------------------------------------//
+  //---------------------------------------------------------------------------//
 }  // namespace c4h

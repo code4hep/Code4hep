@@ -9,7 +9,9 @@
 TEST_CASE("Move Collections", "[Move Collections]") {
   SECTION("Vertex move") {
     edm4hep::VertexCollection col;
-    { auto v = col.create(); }
+    {
+      auto v = col.create();
+    }
     REQUIRE(col.size() == 1);
 
     edm4hep::VertexCollection col2 = std::move(col);
@@ -18,7 +20,9 @@ TEST_CASE("Move Collections", "[Move Collections]") {
   }
   SECTION("ReconstructedParticle move") {
     edm4hep::ReconstructedParticleCollection col;
-    { auto v = col.create(); }
+    {
+      auto v = col.create();
+    }
     REQUIRE(col.size() == 1);
 
     edm4hep::ReconstructedParticleCollection col2 = std::move(col);

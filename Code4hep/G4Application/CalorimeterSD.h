@@ -11,14 +11,12 @@
 class G4Step;
 class G4HCofThisEvent;
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Example sensitive detector.
  */
-class CalorimeterSD : public G4VSensitiveDetector
-{
+  class CalorimeterSD : public G4VSensitiveDetector {
   public:
     CalorimeterSD(G4String name);
     ~CalorimeterSD() = default;
@@ -29,8 +27,8 @@ class CalorimeterSD : public G4VSensitiveDetector
   private:
     G4int hcid_{-1};
     CalorimeterHitsCollection* collection_{nullptr};
-};
+  };
 
-//---------------------------------------------------------------------------//
-}  // namespace c4h   
+  //---------------------------------------------------------------------------//
+}  // namespace c4h
 #endif

@@ -35,23 +35,20 @@
  * via ThreadHandoff to avoid concurrent Geant4 initialization on the wrong
  * thread.
  */
-class G4SimProducer : public edm::stream::EDProducer<edm::GlobalCache<c4h::G4MasterInterface>, edm::RunCache<int>, edm::stream::WatchRuns>
-{
+class G4SimProducer : public edm::stream::EDProducer<edm::GlobalCache<c4h::G4MasterInterface>,
+                                                     edm::RunCache<int>,
+                                                     edm::stream::WatchRuns> {
 public:
   explicit G4SimProducer(const edm::ParameterSet&, const c4h::G4MasterInterface*);
   ~G4SimProducer() override;
 
-  static std::unique_ptr<c4h::G4MasterInterface>
-  initializeGlobalCache(const edm::ParameterSet& iConfig);
+  static std::unique_ptr<c4h::G4MasterInterface> initializeGlobalCache(const edm::ParameterSet& iConfig);
 
-  static std::shared_ptr<int>
-  globalBeginRun(const edm::Run& iRun,
-		 const edm::EventSetup& iSetup,
-		 const c4h::G4MasterInterface* masterThread);
+  static std::shared_ptr<int> globalBeginRun(const edm::Run& iRun,
+                                             const edm::EventSetup& iSetup,
+                                             const c4h::G4MasterInterface* masterThread);
 
-  static void globalEndRun(const edm::Run& iRun,
-			   const edm::EventSetup& iSetup,
-			   const RunContext* iContext);
+  static void globalEndRun(const edm::Run& iRun, const edm::EventSetup& iSetup, const RunContext* iContext);
 
   static void globalEndJob(c4h::G4MasterInterface* masterThread);
 
@@ -79,20 +76,16 @@ private:
 //---------------------------------------------------------------------------//
 // INLINE DEFINITIONS
 //---------------------------------------------------------------------------//
-std::unique_ptr<c4h::G4MasterInterface>
-G4SimProducer::initializeGlobalCache(const edm::ParameterSet& iConfig)
-{
+std::unique_ptr<c4h::G4MasterInterface> G4SimProducer::initializeGlobalCache(const edm::ParameterSet& iConfig) {
   return std::make_unique<c4h::G4MasterInterface>(iConfig);
 }
 
-G4SimProducer::G4SimProducer(const edm::ParameterSet& p,
-			     const c4h::G4MasterInterface* masterThread)
-  : m_maxEvents{p.getParameter<int>("maxEvents")}
-  , m_handoff{p.getUntrackedParameter<int>("workerThreadStackSize", 10 * 1024*1024)}
-  , m_masterThread(masterThread)
-  , mcToken_(consumes(p.getParameter<edm::InputTag>("generator")))
-  , m_eventProcessor([this](G4Event& evt) { m_workerInterface->produce(evt); })
-{
+G4SimProducer::G4SimProducer(const edm::ParameterSet& p, const c4h::G4MasterInterface* masterThread)
+    : m_maxEvents{p.getParameter<int>("maxEvents")},
+      m_handoff{p.getUntrackedParameter<int>("workerThreadStackSize", 10 * 1024 * 1024)},
+      m_masterThread(masterThread),
+      mcToken_(consumes(p.getParameter<edm::InputTag>("generator"))),
+      m_eventProcessor([this](G4Event& evt) { m_workerInterface->produce(evt); }) {
   // Construct the worker interface on the worker thread using the same
   // thread stack semantics as later event processing.
   auto token = edm::ServiceRegistry::instance().presentToken();
@@ -110,48 +103,37 @@ G4SimProducer::~G4SimProducer() {}
 //---------------------------------------------------------------------------//
 // MEMBER FUNCTIONS
 //---------------------------------------------------------------------------//
-std::shared_ptr<int>
-G4SimProducer::globalBeginRun(const edm::Run& iRun,
-			      const edm::EventSetup& iSetup,
-			      const c4h::G4MasterInterface* masterThread)
-{
-  if (masterThread)
-  {
+std::shared_ptr<int> G4SimProducer::globalBeginRun(const edm::Run& iRun,
+                                                   const edm::EventSetup& iSetup,
+                                                   const c4h::G4MasterInterface* masterThread) {
+  if (masterThread) {
     masterThread->beginRun();
   }
 
   return std::shared_ptr<int>();
 }
 
-void G4SimProducer::globalEndRun(const edm::Run& iRun,
-				 const edm::EventSetup& iSetup,
-				 const RunContext* iContext)
-{
-  if (nullptr != iContext->global())
-  {
+void G4SimProducer::globalEndRun(const edm::Run& iRun, const edm::EventSetup& iSetup, const RunContext* iContext) {
+  if (nullptr != iContext->global()) {
     iContext->global()->endRun();
   }
 }
 
-void G4SimProducer::globalEndJob(c4h::G4MasterInterface* masterThread)
-{
-  if (masterThread)
-  {
+void G4SimProducer::globalEndJob(c4h::G4MasterInterface* masterThread) {
+  if (masterThread) {
     masterThread->stopThread();
   }
 }
 
 // Method called to produce the data
-void G4SimProducer::produce(edm::Event& e, const edm::EventSetup& es)
-{
+void G4SimProducer::produce(edm::Event& e, const edm::EventSetup& es) {
   using namespace edm;
-  
+
   auto token = edm::ServiceRegistry::instance().presentToken();
 
   c4h::G4EventProcessor::HitCollections colls;
 
-  m_handoff.runAndWait([this, &e, &colls, token]()
-  {
+  m_handoff.runAndWait([this, &e, &colls, token]() {
     edm::ServiceRegistry::Operate guard{token};
 
     const G4int evtid = static_cast<G4int>(e.id().event());
@@ -168,30 +150,25 @@ void G4SimProducer::produce(edm::Event& e, const edm::EventSetup& es)
 }
 
 // Method called when starting to processes a run
-void G4SimProducer::beginRun(edm::Run const&, edm::EventSetup const& es)
-{
+void G4SimProducer::beginRun(edm::Run const&, edm::EventSetup const& es) {
   auto token = edm::ServiceRegistry::instance().presentToken();
-  m_handoff.runAndWait([this, &es, token]()
-  {
+  m_handoff.runAndWait([this, &es, token]() {
     edm::ServiceRegistry::Operate guard{token};
     m_workerInterface->initializeG4(m_masterThread->runManagerMasterPtr());
   });
-} 
+}
 
 // Method called when ending the processing of a run
-void G4SimProducer::endRun(edm::Run const&, edm::EventSetup const& es)
-{
+void G4SimProducer::endRun(edm::Run const&, edm::EventSetup const& es) {
   auto token = edm::ServiceRegistry::instance().presentToken();
-  m_handoff.runAndWait([this, &es, token]()
-  {
+  m_handoff.runAndWait([this, &es, token]() {
     edm::ServiceRegistry::Operate guard{token};
     m_workerInterface->endRun();
   });
 }
 
 // Method called when ending the processing of a stream
-void G4SimProducer::endStream()
-{
+void G4SimProducer::endStream() {
   // Reset the worker interface on the worker thread to keep all Geant4
   // lifecycle operations bound to the same thread context - Ensure that
   // all Geant4 worker threads are deleted before the master thread.
@@ -204,9 +181,7 @@ void G4SimProducer::endStream()
 
 // Move a EDM4hep collection T into edm::Event under 'label'
 template <typename T>
-void G4SimProducer::putCollection(edm::Event& e, T&& coll,
-				  const std::string& label)
-{
+void G4SimProducer::putCollection(edm::Event& e, T&& coll, const std::string& label) {
   using Collection = std::decay_t<T>;
   e.put(std::make_unique<Collection>(std::move(coll)), label);
 }

@@ -60,15 +60,15 @@ namespace c4h {
         currentFileIter_(inputFiles_.begin()),
         lastFileIter_(inputFiles_.end() - 1),
         ignoreMissingOnFirstEvent_(pset.getUntrackedParameter<bool>("ignoreMissingOnFirstEvent")),
-	runOffset_(pset.getUntrackedParameter<unsigned int>("runOffset")),
+        runOffset_(pset.getUntrackedParameter<unsigned int>("runOffset")),
         eventOffset_(pset.getUntrackedParameter<unsigned int>("eventOffset")) {
     if (processingMode() != RunsLumisAndEvents) {
       throw Exception(errors::Configuration) << "PodioSource constructor: PodioSource does not support\n"
                                              << "processing modes other than RunsLumisAndEvents\n";
     }
     if (currentFileIter_ != inputFiles_.end()) {
-      podioFile_ =
-	std::make_unique<PodioFile>(*currentFileIter_, processHistoryRegistryForUpdate(), ignoreMissingOnFirstEvent_, runOffset_, eventOffset_);
+      podioFile_ = std::make_unique<PodioFile>(
+          *currentFileIter_, processHistoryRegistryForUpdate(), ignoreMissingOnFirstEvent_, runOffset_, eventOffset_);
     }
 
     std::vector<std::string> processOrder;
@@ -125,8 +125,8 @@ namespace c4h {
       firstFile_ = false;
     } else {
       ++currentFileIter_;
-      podioFile_ =
-	std::make_unique<PodioFile>(*currentFileIter_, processHistoryRegistryForUpdate(), ignoreMissingOnFirstEvent_, runOffset_, eventOffset_);
+      podioFile_ = std::make_unique<PodioFile>(
+          *currentFileIter_, processHistoryRegistryForUpdate(), ignoreMissingOnFirstEvent_, runOffset_, eventOffset_);
     }
 
     // make sure the new product registry is compatible with the main one

@@ -12,10 +12,9 @@
 
 #include <cstddef>
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Generic particle gun producing an edm4hep::MCParticleCollection.
  *
  * Each particle is sampled uniformly in (pt, eta, phi) and its production
@@ -27,43 +26,41 @@ namespace c4h
  *  - MinPhi/MaxPhi: radians
  *  - Vertex/VertexSigma: cm (converted internally to mm, the EDM4hep unit)
  */
-class MCParticleGenerator final : public Generator
-{
-public:
-  //!@{
-  //! \name Type aliases
-  using Vector3d = edm4hep::Vector3d;
-  using RandomEngine = CLHEP::HepRandomEngine;
-  //!@}
+  class MCParticleGenerator final : public Generator {
+  public:
+    //!@{
+    //! \name Type aliases
+    using Vector3d = edm4hep::Vector3d;
+    using RandomEngine = CLHEP::HepRandomEngine;
+    //!@}
 
-public:
-  explicit MCParticleGenerator(const edm::ParameterSet &pset);
-  ~MCParticleGenerator() override = default;
+  public:
+    explicit MCParticleGenerator(const edm::ParameterSet& pset);
+    ~MCParticleGenerator() override = default;
 
-  // Generate an edm4hep::MCParticleCollection.
-  Generator::UPMCParticle operator()(RandomEngine* rng) override;
+    // Generate an edm4hep::MCParticleCollection.
+    Generator::UPMCParticle operator()(RandomEngine* rng) override;
 
-private:
-  // Sample a vertex from independent Gaussians (mean/sigma in mm).
-  static Vector3d
-  smearVertex(RandomEngine* rng, const Vector3d& mean, const Vector3d& sigma);
+  private:
+    // Sample a vertex from independent Gaussians (mean/sigma in mm).
+    static Vector3d smearVertex(RandomEngine* rng, const Vector3d& mean, const Vector3d& sigma);
 
-  int verbose_{};
-  int pdgcode_{};
-  std::size_t multiplicity_{};
+    int verbose_{};
+    int pdgcode_{};
+    std::size_t multiplicity_{};
 
-  double time_{};     //!< [ns]
-  double min_pt_{};   //!< [GeV]
-  double max_pt_{};   //!< [GeV]
-  double min_eta_{};
-  double max_eta_{};
-  double min_phi_{};  //!< [rad]
-  double max_phi_{};  //!< [rad]
+    double time_{};    //!< [ns]
+    double min_pt_{};  //!< [GeV]
+    double max_pt_{};  //!< [GeV]
+    double min_eta_{};
+    double max_eta_{};
+    double min_phi_{};  //!< [rad]
+    double max_phi_{};  //!< [rad]
 
-  Vector3d vtx_mean_{};   //!< Mean vertex position [mm]
-  Vector3d vtx_sigma_{};  //!< Vertex Gaussian sigma [mm]
-};
+    Vector3d vtx_mean_{};   //!< Mean vertex position [mm]
+    Vector3d vtx_sigma_{};  //!< Vertex Gaussian sigma [mm]
+  };
 
-//---------------------------------------------------------------------------//
+  //---------------------------------------------------------------------------//
 }  // namespace c4h
 #endif
