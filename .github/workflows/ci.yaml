@@ -10,6 +10,10 @@ on:
 
 jobs:
   build-test:
+    # In forks, only when started by hand: runs on every push to a development
+    # branch would discourage pushing often. Pull requests to code4hep run in
+    # code4hep/Code4hep.
+    if: &upstream-or-manual github.repository_owner == 'code4hep' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container: &container
       image: ghcr.io/code4hep/c4h-full:latest
@@ -59,6 +63,7 @@ jobs:
           c4htest
 
   static-analysis:
+    if: *upstream-or-manual
     runs-on: ubuntu-latest
     container: *container
     defaults: *defaults
