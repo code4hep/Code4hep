@@ -11,63 +11,56 @@
 
 #include "edm4hep/SimTrackerHit.h"
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Example tracker (sensitive) hit class.
  */
 
-class TrackerHit : public G4VHit
-{
-  using SimTrackerHit = edm4hep::SimTrackerHit;
+  class TrackerHit : public G4VHit {
+    using SimTrackerHit = edm4hep::SimTrackerHit;
 
-public:
-  TrackerHit() : G4VHit() {}
-  TrackerHit(SimTrackerHit hit);
-  ~TrackerHit() override;
+  public:
+    TrackerHit() : G4VHit() {}
+    TrackerHit(SimTrackerHit hit);
+    ~TrackerHit() override;
 
-  TrackerHit(const TrackerHit&) = default;
-  const TrackerHit& operator=(const TrackerHit& rhs);
-  G4bool operator==(const TrackerHit& rhs) const;
+    TrackerHit(const TrackerHit&) = default;
+    const TrackerHit& operator=(const TrackerHit& rhs);
+    G4bool operator==(const TrackerHit& rhs) const;
 
-  inline void* operator new(size_t);
-  inline void  operator delete(void*);
+    inline void* operator new(size_t);
+    inline void operator delete(void*);
 
-  // Accessors
-  inline const SimTrackerHit& hit() const { return hit_; };
+    // Accessors
+    inline const SimTrackerHit& hit() const { return hit_; };
 
-private:
-  SimTrackerHit hit_;
-};
+  private:
+    SimTrackerHit hit_;
+  };
 
-using TrackerHitsCollection = G4THitsCollection<TrackerHit>;
-extern G4ThreadLocal G4Allocator<TrackerHit>* TrackerHitAllocator;
+  using TrackerHitsCollection = G4THitsCollection<TrackerHit>;
+  extern G4ThreadLocal G4Allocator<TrackerHit>* TrackerHitAllocator;
 
-//---------------------------------------------------------------------------//
-// INLINE DEFINITIONS
-//---------------------------------------------------------------------------//
-/*!
+  //---------------------------------------------------------------------------//
+  // INLINE DEFINITIONS
+  //---------------------------------------------------------------------------//
+  /*!
  * Use G4Allocator to allocate memory for a TrackerHit.
  */
-inline void* TrackerHit::operator new(size_t)
-{
-  if (!TrackerHitAllocator)
-  {
-    TrackerHitAllocator = new G4Allocator<TrackerHit>;
+  inline void* TrackerHit::operator new(size_t) {
+    if (!TrackerHitAllocator) {
+      TrackerHitAllocator = new G4Allocator<TrackerHit>;
+    }
+    return (void*)TrackerHitAllocator->MallocSingle();
   }
-  return (void*)TrackerHitAllocator->MallocSingle();
-}
 
-//---------------------------------------------------------------------------//
-/*!
+  //---------------------------------------------------------------------------//
+  /*!
  * Use G4Allocator to release memory for a TrackerHit.
  */
-inline void TrackerHit::operator delete(void* hit)
-{
-  TrackerHitAllocator->FreeSingle((TrackerHit*)hit);
-}
+  inline void TrackerHit::operator delete(void* hit) { TrackerHitAllocator->FreeSingle((TrackerHit*)hit); }
 
-//---------------------------------------------------------------------------//
-}  // namespace c4h      
+  //---------------------------------------------------------------------------//
+}  // namespace c4h
 #endif

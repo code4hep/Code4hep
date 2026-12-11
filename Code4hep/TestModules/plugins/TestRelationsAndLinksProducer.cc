@@ -67,17 +67,17 @@ namespace c4h {
   };
 
   TestRelationsAndLinksProducer::TestRelationsAndLinksProducer(const edm::ParameterSet& iConfig)
-    : tracksPutToken_{produces()},
-      // Note we need to give instance names for the other produced
-      // items to keep the collection names in Podio unique.
-      recDqdxsPutToken_{produces("recDqdxs")},
-      reconstructedParticlesPutToken_{produces("reconstructedParticles")},
-      mcParticlesPutToken_{produces("mcParticles")},
-      linksPutToken_{produces("links")},
-      tracksGetToken_{consumes(iConfig.getUntrackedParameter<edm::InputTag>("tracks"))},
-      mcParticlesGetToken_{consumes(iConfig.getUntrackedParameter<edm::InputTag>("mcParticles"))},
-      linkToCollectionsMadeInModule_{iConfig.getUntrackedParameter<bool>("linkToCollectionsMadeInModule")},
-      testValue_{iConfig.getUntrackedParameter<int>("testValue")} {}
+      : tracksPutToken_{produces()},
+        // Note we need to give instance names for the other produced
+        // items to keep the collection names in Podio unique.
+        recDqdxsPutToken_{produces("recDqdxs")},
+        reconstructedParticlesPutToken_{produces("reconstructedParticles")},
+        mcParticlesPutToken_{produces("mcParticles")},
+        linksPutToken_{produces("links")},
+        tracksGetToken_{consumes(iConfig.getUntrackedParameter<edm::InputTag>("tracks"))},
+        mcParticlesGetToken_{consumes(iConfig.getUntrackedParameter<edm::InputTag>("mcParticles"))},
+        linkToCollectionsMadeInModule_{iConfig.getUntrackedParameter<bool>("linkToCollectionsMadeInModule")},
+        testValue_{iConfig.getUntrackedParameter<int>("testValue")} {}
 
   void TestRelationsAndLinksProducer::produce(edm::StreamID, edm::Event& iEvent, const edm::EventSetup&) const {
     // First create all the collections and objects

@@ -8,16 +8,14 @@
 
 class G4Step;
 
-namespace c4h
-{
-class EventAction;
+namespace c4h {
+  class EventAction;
 
-//---------------------------------------------------------------------------//
-/*!
+  //---------------------------------------------------------------------------//
+  /*!
  * User stepping action class.
  */
-class SteppingAction : public G4UserSteppingAction
-{
+  class SteppingAction : public G4UserSteppingAction {
   public:
     SteppingAction(EventAction* eventAction);
     ~SteppingAction() override = default;
@@ -27,8 +25,8 @@ class SteppingAction : public G4UserSteppingAction
 
   private:
     EventAction* eventAction_;
-};
+  };
 
-//---------------------------------------------------------------------------//
+  //---------------------------------------------------------------------------//
 }  // namespace c4h
 #endif

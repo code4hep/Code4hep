@@ -31,8 +31,8 @@ namespace c4h {
     PodioFile(std::string const& fileName,
               ProcessHistoryRegistry& processHistoryRegistry,
               bool ignoreMissingOnFirstEvent,
-	      RunNumber_t runOffset,
-	      EventNumber_t eventOffset);
+              RunNumber_t runOffset,
+              EventNumber_t eventOffset);
 
     PodioFile(PodioFile const&) = delete;
     PodioFile& operator=(PodioFile const&) = delete;

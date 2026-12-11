@@ -11,26 +11,24 @@
 class G4Step;
 class G4HCofThisEvent;
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Example sensitive detector.
  */
-class TrackerSD : public G4VSensitiveDetector
-{
-public:
-  TrackerSD(G4String name);
-  ~TrackerSD() = default;
+  class TrackerSD : public G4VSensitiveDetector {
+  public:
+    TrackerSD(G4String name);
+    ~TrackerSD() = default;
 
-  void Initialize(G4HCofThisEvent*) final;
-  G4bool ProcessHits(G4Step*, G4TouchableHistory*) final;
+    void Initialize(G4HCofThisEvent*) final;
+    G4bool ProcessHits(G4Step*, G4TouchableHistory*) final;
 
-private:
-  G4int hcid_{-1};
-  TrackerHitsCollection* collection_{nullptr};
-};
+  private:
+    G4int hcid_{-1};
+    TrackerHitsCollection* collection_{nullptr};
+  };
 
-//---------------------------------------------------------------------------//
+  //---------------------------------------------------------------------------//
 }  // namespace c4h
 #endif

@@ -26,8 +26,7 @@ using namespace edm;
 /*! 
  * Code4hep producer that drives an edm4hep MC event generation.
  */
-class GenProducer : public one::EDProducer<one::WatchRuns, EndRunProducer>
-{
+class GenProducer : public one::EDProducer<one::WatchRuns, EndRunProducer> {
 public:
   GenProducer(const ParameterSet& pset);
 
@@ -44,46 +43,35 @@ private:
 //---------------------------------------------------------------------------//
 // INLINE DEFINITIONS
 //---------------------------------------------------------------------------//
-GenProducer::GenProducer(const ParameterSet& pset)
-{
+GenProducer::GenProducer(const ParameterSet& pset) {
   auto type = pset.getParameter<std::string>("generatorType");
 
-  if (type == "MCParticleGenerator")
-  {
+  if (type == "MCParticleGenerator") {
     generator_ = std::make_unique<c4h::MCParticleGenerator>(pset);
-  }
-  else if (type == "HepMC3Generator")
-  {
+  } else if (type == "HepMC3Generator") {
     generator_ = std::make_unique<c4h::HepMC3Generator>(pset);
-  }
-  else if (type == "Pythia8Generator")
-  {
+  } else if (type == "Pythia8Generator") {
     generator_ = std::make_unique<c4h::Pythia8Generator>(pset);
-  }
-  else
-  {
-      throw cms::Exception("Configuration")
-          << "Unknown generatorType = " << type;
+  } else {
+    throw cms::Exception("Configuration") << "Unknown generatorType = " << type;
   }
 
   edm::Service<RandomNumberGenerator> rng;
   if (!rng.isAvailable()) {
-    throw cms::Exception("Configuration")
-      << "RandomNumberProducer requires RandomNumberGeneratorService";
+    throw cms::Exception("Configuration") << "RandomNumberProducer requires RandomNumberGeneratorService";
   }
-  
+
   produces<edm4hep::MCParticleCollection>("MCParticles");
 }
 
-void GenProducer::produce(edm::Event& event, const edm::EventSetup& es)
-{
+void GenProducer::produce(edm::Event& event, const edm::EventSetup& es) {
   edm::Service<edm::RandomNumberGenerator> rng;
   CLHEP::HepRandomEngine* engine = &rng->getEngine(event.streamID());
 
   // Generate a edm4hep::MCParticleCollections and store it into edm::Event
   auto mcParticles = (*generator_)(engine);
 
-  event.put(std::move(mcParticles),"MCParticles");
+  event.put(std::move(mcParticles), "MCParticles");
 }
 
 //define this as a plug-in

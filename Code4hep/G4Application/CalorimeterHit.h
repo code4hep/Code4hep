@@ -11,14 +11,12 @@
 
 #include "edm4hep/CaloHitContribution.h"
 
-namespace c4h
-{
-//---------------------------------------------------------------------------//
-/*!
+namespace c4h {
+  //---------------------------------------------------------------------------//
+  /*!
  * Example sensitive hit class.
  */
-class CalorimeterHit : public G4VHit
-{
+  class CalorimeterHit : public G4VHit {
     using CaloHitContribution = edm4hep::CaloHitContribution;
 
   public:
@@ -38,35 +36,30 @@ class CalorimeterHit : public G4VHit
 
   private:
     CaloHitContribution hit_;
-};
+  };
 
-using CalorimeterHitsCollection = G4THitsCollection<CalorimeterHit>;
-extern G4ThreadLocal G4Allocator<CalorimeterHit>* CalorimeterHitAllocator;
+  using CalorimeterHitsCollection = G4THitsCollection<CalorimeterHit>;
+  extern G4ThreadLocal G4Allocator<CalorimeterHit>* CalorimeterHitAllocator;
 
-//---------------------------------------------------------------------------//
-// INLINE DEFINITIONS
-//---------------------------------------------------------------------------//
-/*!
+  //---------------------------------------------------------------------------//
+  // INLINE DEFINITIONS
+  //---------------------------------------------------------------------------//
+  /*!
  * Use G4Allocator to allocate memory for a CalorimeterHit.
  */
-inline void* CalorimeterHit::operator new(size_t)
-{
-    if (!CalorimeterHitAllocator)
-    {
-        CalorimeterHitAllocator = new G4Allocator<CalorimeterHit>;
+  inline void* CalorimeterHit::operator new(size_t) {
+    if (!CalorimeterHitAllocator) {
+      CalorimeterHitAllocator = new G4Allocator<CalorimeterHit>;
     }
     return (void*)CalorimeterHitAllocator->MallocSingle();
-}
+  }
 
-//---------------------------------------------------------------------------//
-/*!
+  //---------------------------------------------------------------------------//
+  /*!
  * Use G4Allocator to release memory for a CalorimeterHit.
  */
-inline void CalorimeterHit::operator delete(void* hit)
-{
-    CalorimeterHitAllocator->FreeSingle((CalorimeterHit*)hit);
-}
+  inline void CalorimeterHit::operator delete(void* hit) { CalorimeterHitAllocator->FreeSingle((CalorimeterHit*)hit); }
 
-//---------------------------------------------------------------------------//
+  //---------------------------------------------------------------------------//
 }  // namespace c4h
 #endif

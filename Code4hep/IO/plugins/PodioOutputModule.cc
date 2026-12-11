@@ -51,8 +51,7 @@ namespace c4h {
 
   bool PodioOutputModule::finalSelection(edm::ProductDescription const& product) const {
     std::string const& fullClassName = product.fullClassName();
-    if (fullClassName == "edm::EndPathStatus" ||
-        fullClassName == "edm::HLTPathStatus" ||
+    if (fullClassName == "edm::EndPathStatus" || fullClassName == "edm::HLTPathStatus" ||
         fullClassName == "edm::TriggerResults") {
       return false;
     }

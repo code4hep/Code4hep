@@ -43,8 +43,9 @@ process.moduleToTest(process.toTest)
   // segfault inside Geant4.
   void requireFirstTestProcessorInProcess() {
     static bool alreadyUsed = false;
-    INFO("Only one G4SimProducer TestProcessor may be created per process (Geant4 allows one "
-         "G4MTRunManager per process). Run a single test case, e.g. via ctest or by passing its name.");
+    INFO(
+        "Only one G4SimProducer TestProcessor may be created per process (Geant4 allows one "
+        "G4MTRunManager per process). Run a single test case, e.g. via ctest or by passing its name.");
     REQUIRE_FALSE(alreadyUsed);
     alreadyUsed = true;
   }

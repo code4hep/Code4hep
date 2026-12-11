@@ -53,7 +53,7 @@ namespace c4h {
     edm::EDGetTokenT<edm4hep::TrackCollection> trackCollectionToken_;
     edm::EDGetTokenT<edm4hep::RecDqdxCollection> recDqdxCollectionToken_;
     edm::EDGetTokenT<edm4hep::ReconstructedParticleCollection> reconstructedParticleCollectionToken_;
-    edm::EDGetTokenT<podio::LinkCollection<edm4hep::Track,edm4hep::MCParticle>> trackToMCParticleLinkCollectionToken_;
+    edm::EDGetTokenT<podio::LinkCollection<edm4hep::Track, edm4hep::MCParticle>> trackToMCParticleLinkCollectionToken_;
     const int expectedTrackTypeInTrackCollection_;
     const int expectedTrackTypeTrackInRelationOrLink_;
     const int expectedTestValueInMCParticle_;
@@ -62,14 +62,16 @@ namespace c4h {
   TestRelationsAndLinksAnalyzer::TestRelationsAndLinksAnalyzer(const edm::ParameterSet& iConfig)
       : trackCollectionToken_(consumes(iConfig.getUntrackedParameter<edm::InputTag>("trackCollection"))),
         recDqdxCollectionToken_(consumes(iConfig.getUntrackedParameter<edm::InputTag>("recDqdxCollection"))),
-        reconstructedParticleCollectionToken_(consumes(iConfig.getUntrackedParameter<edm::InputTag>("reconstructedParticleCollection"))),
-        trackToMCParticleLinkCollectionToken_(consumes(iConfig.getUntrackedParameter<edm::InputTag>("trackToMCParticleLinkCollection"))),
+        reconstructedParticleCollectionToken_(
+            consumes(iConfig.getUntrackedParameter<edm::InputTag>("reconstructedParticleCollection"))),
+        trackToMCParticleLinkCollectionToken_(
+            consumes(iConfig.getUntrackedParameter<edm::InputTag>("trackToMCParticleLinkCollection"))),
         expectedTrackTypeInTrackCollection_(iConfig.getUntrackedParameter<int>("expectedTrackTypeInTrackCollection")),
-        expectedTrackTypeTrackInRelationOrLink_(iConfig.getUntrackedParameter<int>("expectedTrackTypeTrackInRelationOrLink")),
+        expectedTrackTypeTrackInRelationOrLink_(
+            iConfig.getUntrackedParameter<int>("expectedTrackTypeTrackInRelationOrLink")),
         expectedTestValueInMCParticle_(iConfig.getUntrackedParameter<int>("expectedTestValueInMCParticle")) {}
 
   void TestRelationsAndLinksAnalyzer::analyze(edm::StreamID, const edm::Event& iEvent, const edm::EventSetup&) const {
-
     // Note the a Track object has a data member called "type" that is simply an int.
     // In this test, we read that integer value in different ways through links
     // and relations, then check that it has the expected value. The purpose is to
@@ -82,8 +84,7 @@ namespace c4h {
       if (track.getType() != expectedTrackTypeInTrackCollection_) {
         throw cms::Exception("TestFailure")
             << "TestRelationsAndLinksAnalyzer: expected track type " << expectedTrackTypeInTrackCollection_
-            << " but got " << track.getType()
-            << " when reading track through track collection";
+            << " but got " << track.getType() << " when reading track through track collection";
       }
       auto const& tracksInTrack = track.getTracks();
       if (tracksInTrack.empty()) {
@@ -93,8 +94,7 @@ namespace c4h {
       if (tracksInTrack.front().getType() != expectedTrackTypeTrackInRelationOrLink_) {
         throw cms::Exception("TestFailure")
             << "TestRelationsAndLinksAnalyzer: expected track type " << expectedTrackTypeTrackInRelationOrLink_
-            << " but got " << tracksInTrack.front().getType()
-            << " when reading track through relation in track";
+            << " but got " << tracksInTrack.front().getType() << " when reading track through relation in track";
       }
     }
 
@@ -108,7 +108,6 @@ namespace c4h {
             << " when reading track through one-to-one relation from RecDqdx";
       }
     }
-
 
     // Test a one-to-many relation by getting tracks from ReconstructedParticle objects.
     for (const auto& recoParticle : iEvent.get(reconstructedParticleCollectionToken_)) {
@@ -134,14 +133,12 @@ namespace c4h {
       if (track.getType() != expectedTrackTypeTrackInRelationOrLink_) {
         throw cms::Exception("TestFailure")
             << "TestRelationsAndLinksAnalyzer: expected track type " << expectedTrackTypeTrackInRelationOrLink_
-            << " but got " << track.getType()
-            << " when reading track through LinkCollection";
+            << " but got " << track.getType() << " when reading track through LinkCollection";
       }
       if (mcParticle.getPDG() != expectedTestValueInMCParticle_) {
         throw cms::Exception("TestFailure")
-            << "TestRelationsAndLinksAnalyzer: expected test value " << expectedTestValueInMCParticle_
-            << " but got " << mcParticle.getPDG()
-            << " when reading MCParticle through LinkCollection";
+            << "TestRelationsAndLinksAnalyzer: expected test value " << expectedTestValueInMCParticle_ << " but got "
+            << mcParticle.getPDG() << " when reading MCParticle through LinkCollection";
       }
     }
   }
