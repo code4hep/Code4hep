@@ -23,7 +23,8 @@ See the c4h-common README for details, e.g. for developing Stitched as well.
 ## Continuous integration
 
 `.github/workflows/ci.yaml` runs on every push and pull request in the
-`c4h-full` container. For a pull request, the latest commit of the pull request
+`c4h-full` container; in forks, it only runs when started by hand (Actions tab,
+"Run workflow"). For a pull request, the latest commit of the pull request
 branch is merged into the latest commit of the branch the pull request targets
 (normally `main`) in code4hep/Code4hep, both fetched when the run starts, so that
 newer commits on the target branch are always included; a merge conflict fails
