@@ -13,18 +13,16 @@ process.options.numberOfThreads = 4
 process.options.numberOfStreams = 0
 
 from Code4hep.G4Application.modules import G4SimProducer
-from Code4hep.Generators.modules import GenProducer
+from Code4hep.Generators.modules import Pythia8GenProducer
 
-process.gen = GenProducer(
-    generatorType = cms.string("Pythia8Generator"),
-    generator = cms.InputTag("MCParticles"),
-        Pythia8Parameters = cms.vstring(
-            "Beams:idA = 2212",
-            "Beams:idB = 2212",
-            "Beams:eCM = 14000.",
-            "HardQCD:all = on",
-            "PhaseSpace:pTHatMin = 20."
-        )
+process.gen = Pythia8GenProducer(
+    Pythia8Parameters = cms.vstring(
+        "Beams:idA = 2212",
+        "Beams:idB = 2212",
+        "Beams:eCM = 14000.",
+        "HardQCD:all = on",
+        "PhaseSpace:pTHatMin = 20."
+    )
 )
 
 process.RandomNumberGeneratorService = cms.Service(
@@ -41,7 +39,7 @@ process.sim = G4SimProducer(
         type = cms.string('FTFP_BERT')
     ),
     Detector = cms.PSet(
-        gdml = cms.FileInPath('Code4hep/G4Application/test/simple-cms.gdml')
+        gdml = cms.string('Code4hep/G4Application/test/simple-cms.gdml')
     )
 )
 
